@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free, offline-ready education platform for rural learners, inspired by SWAYAM.">
+    <title>DISHA - Empowering Rural Education</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- jsPDF for certificates and syllabus -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="welcomeToast" class="toast" role="alert" data-bs-delay="3000">
+            <div class="toast-body">Welcome! Explore your dashboard.</div>
+        </div>
+    </div>
+
+    <!-- Offline Notice -->
+    <div id="offlineNotice" class="offline-notice alert alert-warning">
+        You're offline. Access saved courses, uploads, and quizzes.
+    </div>
+
+    <!-- Language Selector -->
+    <div class="language-selector">
+        <select id="langSelect" onchange="changeLanguage()">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+        </select>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">RuralEd Hub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#courses">Courses</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#resources">Resources</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#forum">Forum</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#dashboard">Dashboard</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3"><h3 id="totalCourses">500+</h3><p>Total Courses</p></div>
+                <div class="col-md-3"><h3 id="enrollments">10K+</h3><p>Enrollments</p></div>
+                <div class="col-md-3"><h3 id="certifications">2K+</h3><p>Certifications</p></div>
+                <div class="col-md-3"><h3 id="uploads">1K+</h3><p>User Uploads</p></div>
+            </div>
+            <h1 class="display-4 mt-4">Unlock Learning Anywhere</h1>
+            <p class="lead">Free, offline-ready education for rural communities. Share via WhatsApp!</p>
+            <a href="#courses" class="btn btn-light btn-lg">Start Learning</a>
+        </div>
+    </section>
+
+    <!-- Why RuralEd Hub? -->
+    <section class="section bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">Why RuralEd Hub?</h2>
+            <div class="row">
+                <div class="col-md-3"><div class="card text-center"><div class="card-body"><h5>Free & Offline</h5><p>Access & upload without internet.</p></div></div></div>
+                <div class="col-md-3"><div class="card text-center"><div class="card-body"><h5>Self-Paced</h5><p>Learn & share at your speed.</p></div></div></div>
+                <div class="col-md-3"><div class="card text-center"><div class="card-body"><h5>Certifications</h5><p>Earn on completion & uploads.</p></div></div></div>
+                <div class="col-md-3"><div class="card text-center"><div class="card-body"><h5>Rural Focus</h5><p>Hindi & WhatsApp sharing.</p></div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="section">
+        <div class="container">
+            <h2 class="text-center mb-5">Hear from Our Learners</h2>
+            <div class="row">
+                <div class="col-md-4"><div class="card"><div class="card-body"><p>"Shared math notes via WhatsApp!"</p><h6>- Teacher Raj, Uttar Pradesh</h6></div></div></div>
+                <div class="col-md-4"><div class="card"><div class="card-body"><p>"Offline quizzes are a game-changer."</p><h6>- Parent Lakshmi, Rajasthan</h6></div></div></div>
+                <div class="col-md-4"><div class="card"><div class="card-body"><p>"Farming course shared on WhatsApp group."</p><h6>- Student Karan, Bihar</h6></div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courses Section -->
+    <section id="courses" class="section">
+        <div class="container">
+            <h2 class="text-center mb-5">Interactive Courses</h2>
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search courses..." onkeyup="searchCourses()" aria-label="Search courses">
+                        <button class="btn btn-outline-primary" onclick="playTTS('Type to search courses, like math or farming.')">🔊</button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <select class="form-select" id="categorySelect" onchange="filterCourses()">
+                        <option value="all">All Categories</option>
+                        <option value="math">Math</option>
+                        <option value="science">Science</option>
+                        <option value="language">Language</option>
+                        <option value="rural">Rural Skills</option>
+                        <option value="social">Social</option>
+                        <option value="programming">Programming</option>
+                    </select>
+                </div>
+            </div>
+            <div id="courseContainer" class="row">
+                <div class="col-md-4 course-item" data-category="math">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Math Basics</h5>
+                            <p class="card-text">Grades 1-8 quizzes.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-math" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Math Basics')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Math Basics')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('math')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Math Basics')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Math Basics')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Math Basics')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="rural">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Sustainable Farming</h5>
+                            <p class="card-text">Rural agriculture tips.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-farming" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Sustainable Farming')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Sustainable Farming')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('farming')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Sustainable Farming')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Sustainable Farming')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Sustainable Farming')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="language">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Telugu</h5>
+                            <p class="card-text">Learn Telugu language basics.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-telugu" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Telugu')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Telugu')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('telugu')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Telugu')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Telugu')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Telugu')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="language">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Hindi</h5>
+                            <p class="card-text">Learn Hindi language basics.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-hindi" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Hindi')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Hindi')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('hindi')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Hindi')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Hindi')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Hindi')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="language">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">English</h5>
+                            <p class="card-text">Learn English language basics.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-english" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('English')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('English')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('english')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('English')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('English')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('English')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="language">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Tamil</h5>
+                            <p class="card-text">Learn Tamil language basics.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-tamil" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Tamil')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Tamil')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('tamil')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Tamil')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Tamil')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Tamil')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="math">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Maths</h5>
+                            <p class="card-text">Advanced mathematics concepts.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-maths" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Maths')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Maths')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('maths')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Maths')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Maths')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Maths')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="science">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Physics</h5>
+                            <p class="card-text">Basics of physics.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-physics" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Physics')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Physics')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('physics')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Physics')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Physics')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Physics')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="science">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Chemistry</h5>
+                            <p class="card-text">Basics of chemistry.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-chemistry" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Chemistry')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Chemistry')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('chemistry')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Chemistry')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Chemistry')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Chemistry')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="science">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Biology</h5>
+                            <p class="card-text">Basics of biology.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-biology" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Biology')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Biology')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('biology')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Biology')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Biology')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Biology')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="social">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Social</h5>
+                            <p class="card-text">Social studies basics.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-social" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Social')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Social')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('social')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Social')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Social')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Social')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="programming">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Java</h5>
+                            <p class="card-text">Introduction to Java programming.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-java" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Java')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Java')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('java')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Java')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Java')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Java')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="programming">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Python</h5>
+                            <p class="card-text">Introduction to Python programming.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-python" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('Python')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('Python')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('python')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('Python')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('Python')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('Python')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="programming">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">C++</h5>
+                            <p class="card-text">Introduction to C++ programming.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-cpp" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('C++')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('C++')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('cpp')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('C++')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('C++')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('C++')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="programming">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">C</h5>
+                            <p class="card-text">Introduction to C programming.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-c" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('C')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('C')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('c')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('C')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('C')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('C')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="programming">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">HTML</h5>
+                            <p class="card-text">Introduction to HTML.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-html" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('HTML')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('HTML')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('html')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('HTML')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('HTML')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('HTML')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="programming">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">CSS</h5>
+                            <p class="card-text">Introduction to CSS.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-css" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('CSS')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('CSS')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('css')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('CSS')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('CSS')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('CSS')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 course-item" data-category="programming">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">JavaScript</h5>
+                            <p class="card-text">Introduction to JavaScript.</p>
+                            <div class="progress mb-2"><div class="progress-bar bg-success" id="progress-javascript" style="width: 0%;">0%</div></div>
+                            <button class="btn btn-success me-2" onclick="enrollCourse('JavaScript')">Enroll</button>
+                            <button class="btn btn-outline-primary me-2" onclick="playTTS('JavaScript')">🔊</button>
+                            <button class="btn btn-info" onclick="startQuiz('javascript')">Quiz</button>
+                            <a href="#" class="btn btn-outline-success mt-2" onclick="shareWhatsApp('JavaScript')">Share on WhatsApp</a>
+                            <a href="#" class="btn btn-outline-info mt-2" onclick="shareInstagram('JavaScript')">Share on Instagram</a>
+                            <a href="#" class="btn btn-outline-dark mt-2" onclick="shareTwitter('JavaScript')">Share on Twitter</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resources: Uploads -->
+    <section id="resources" class="section bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">Resources & Instructor Portal</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Upload Notes (PDF)</h5>
+                            <input type="file" class="form-control" id="notesUpload" accept=".pdf" aria-label="Upload PDF notes">
+                            <button class="btn btn-success mt-2" onclick="uploadFile('notes')">Upload Notes</button>
+                            <button class="btn btn-outline-primary mt-2" onclick="playTTS('Select a PDF file and click Upload Notes to share with rural learners.')">Voice Guide</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Upload Class Videos (MP4)</h5>
+                            <input type="file" class="form-control" id="videoUpload" accept="video/*" aria-label="Upload MP4 video">
+                            <button class="btn btn-success mt-2" onclick="uploadFile('video')">Upload Video</button>
+                            <button class="btn btn-outline-primary mt-2" onclick="playTTS('Select an MP4 video for classes and click Upload Video. Keep files small.')">Voice Guide</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="ruralTips" class="mt-4">
+                <h5>Rural Tips: Voice-Read Notes</h5>
+                <button class="btn btn-success" onclick="playTTS('Tip: Use organic compost for better crops.')">Farming Tip</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Forum -->
+    <section id="forum" class="section">
+        <div class="container">
+            <h2 class="text-center mb-5">Community Forum</h2>
+            <div class="card">
+                <div class="card-body">
+                    <h5>Recent Discussions</h5>
+                    <ul id="forumList" class="list-unstyled">
+                        <li><strong>Parent Query:</strong> Tips for home learning? <small>Reply</small></li>
+                    </ul>
+                    <div class="mt-3">
+                        <input type="text" class="form-control" id="forumInput" placeholder="Post a new topic..." aria-label="Post a new topic">
+                        <button class="btn btn-success mt-2" onclick="postToForum()">Post</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashboard" class="section bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">Your Dashboard</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 id="progress">75%</h3>
+                            <p>Overall Progress</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 id="badges">3</h3>
+                            <p>Badges Earned</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 id="uploadsCount">0</h3>
+                            <p>Your Uploads</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <h5>Enrolled Courses</h5>
+                    <ul id="enrolledList" class="list-group"></ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Your Uploaded Content</h5>
+                    <div id="uploadedContent"></div>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quiz Results</h5>
+                    <ul id="quizResults" class="list-group"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quiz Modal -->
+    <div class="modal fade" id="quizModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="quizTitle">Quiz</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="quizContent"></div>
+                    <button class="btn btn-success mt-3" onclick="submitQuiz()">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer with WhatsApp Group -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 RuralEd Hub. Inspired by SWAYAM for rural futures.</p>
+            <a href="https://wa.me/?text=Join%20RuralEd%20Hub%20community!" target="_blank" class="btn btn-success btn-sm">Join WhatsApp Group</a>
+            <a href="https://www.instagram.com/" target="_blank" class="btn btn-info btn-sm">Follow on Instagram</a>
+            <a href="https://twitter.com/" target="_blank" class="btn btn-dark btn-sm">Follow on Twitter</a>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="script.js"></script>
+</body>
+</html>
